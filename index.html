@@ -639,6 +639,7 @@
               <input type="hidden" name="_subject" value="Pesan Baru dari Portfolio Dzaky" />
               <input type="hidden" name="_template" value="table" />
               <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_next" value="https://zashaammar-lgtm.github.io/portofolio-baru/?sent=1#contact" />
               <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -1125,39 +1126,9 @@
       }, 3500);
     }
 
-    document.getElementById('contact-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('name').value.trim();
-      const form = e.currentTarget;
-      const submitButton = document.getElementById('submit-button');
-      const submitLabel = document.getElementById('submit-label');
-
-      submitButton.disabled = true;
-      submitButton.classList.add('opacity-70', 'cursor-not-allowed');
-      submitLabel.textContent = 'Mengirim...';
-
-      try {
-        const response = await fetch(form.action, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { Accept: 'application/json' },
-        });
-
-        if (!response.ok) {
-          throw new Error(`Pengiriman gagal (${response.status})`);
-        }
-
-        showToast(`Terima kasih ${name}! Pesan Anda telah terkirim.`);
-        form.reset();
-      } catch (error) {
-        showToast('Pesan belum terkirim. Silakan coba lagi atau kirim lewat email.');
-        console.error(error);
-      } finally {
-        submitButton.disabled = false;
-        submitButton.classList.remove('opacity-70', 'cursor-not-allowed');
-        submitLabel.textContent = 'Kirim Pesan';
-      }
-    });
+    if (new URLSearchParams(window.location.search).get('sent') === '1') {
+      showToast('Terima kasih! Pesan Anda telah dikirim.');
+    }
 
     function downloadCV() {
       showToast('Mengunduh CV Dzaky Ammar Banu (PDF)...');
