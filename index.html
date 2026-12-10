@@ -630,13 +630,23 @@
               </div>
             </div>
 
-            <form id="contact-form" class="lg:col-span-7 space-y-4">
+            <form
+              id="contact-form"
+              action="https://formsubmit.co/dzakyammarbanu111@gmail.com"
+              method="POST"
+              class="lg:col-span-7 space-y-4"
+            >
+              <input type="hidden" name="_subject" value="Pesan Baru dari Portfolio Dzaky" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Nama Lengkap</label>
                   <input
                     type="text"
                     id="name"
+                    name="name"
                     required
                     placeholder="Budi Santoso"
                     class="w-full px-4 py-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500 text-sm transition-colors"
@@ -647,6 +657,7 @@
                   <input
                     type="email"
                     id="email"
+                    name="email"
                     required
                     placeholder="budi@email.com"
                     class="w-full px-4 py-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500 text-sm transition-colors"
@@ -659,6 +670,7 @@
                 <input
                   type="text"
                   id="subject"
+                  name="subject"
                   required
                   placeholder="Pembuatan Website / Kolaborasi Materi"
                   class="w-full px-4 py-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500 text-sm transition-colors"
@@ -669,6 +681,7 @@
                 <label for="message" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Pesan</label>
                 <textarea
                   id="message"
+                  name="message"
                   rows="4"
                   required
                   placeholder="Ceritakan detail proyek atau kebutuhan Anda..."
@@ -678,9 +691,10 @@
 
               <button
                 type="submit"
+                id="submit-button"
                 class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 hover:from-emerald-600 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-950/25 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
-                <span>Kirim Pesan</span>
+                <span id="submit-label">Kirim Pesan</span>
                 <i data-lucide="send" class="w-4 h-4"></i>
               </button>
             </form>
@@ -1111,11 +1125,38 @@
       }, 3500);
     }
 
-    document.getElementById('contact-form').addEventListener('submit', (e) => {
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('name').value.trim();
-      showToast(`Terima kasih ${name}! Pesan Anda telah terkirim.`);
-      e.target.reset();
+      const form = e.currentTarget;
+      const submitButton = document.getElementById('submit-button');
+      const submitLabel = document.getElementById('submit-label');
+
+      submitButton.disabled = true;
+      submitButton.classList.add('opacity-70', 'cursor-not-allowed');
+      submitLabel.textContent = 'Mengirim...';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Pengiriman gagal (${response.status})`);
+        }
+
+        showToast(`Terima kasih ${name}! Pesan Anda telah terkirim.`);
+        form.reset();
+      } catch (error) {
+        showToast('Pesan belum terkirim. Silakan coba lagi atau kirim lewat email.');
+        console.error(error);
+      } finally {
+        submitButton.disabled = false;
+        submitButton.classList.remove('opacity-70', 'cursor-not-allowed');
+        submitLabel.textContent = 'Kirim Pesan';
+      }
     });
 
     function downloadCV() {
